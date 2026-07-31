@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import type { ServerMessage, RankingEntry, Screen } from "../types";
 import { WS_URL } from "../config";          
 
-export function useGameSocket(sessionId: string, playerId: string) {
+export function useGameSocket(sessionId: string, initialPlayerId: string) {
   const ws = useRef<WebSocket | null>(null);
   const tickInterval = useRef<number | null>(null);
+  const playerId = useRef(initialPlayerId);
+  const attemptsUsed = useRef(0);
   const [screen, setScreen] = useState<Screen>("join");
   const [elapsedMs, setElapsedMs] = useState(0);
   const [ranking, setRanking] = useState<RankingEntry[]>([]);
@@ -51,17 +53,26 @@ export function useGameSocket(sessionId: string, playerId: string) {
 
   function join(name: string) {
     setPlayerName(name);
-    ws.current?.send(JSON.stringify({ type: "join", player_id: playerId, name }));
+    ws.current?.send(JSON.stringify({ type: "join", player_id: playerId.current, name }));
   }
 
   function start(name: string) {
-    ws.current?.send(JSON.stringify({ type: "start", player_id: playerId, name }));
+    attemptsUsed.current += 1;
+    ws.current?.send(JSON.stringify({ type: "start", player_id: playerId.current, name }));
   }
 
   function finish() {
-    console.log("enviando finish, socket state:", ws.current?.readyState);
-    ws.current?.send(JSON.stringify({ type: "finish", player_id: playerId }));
+    ws.current?.send(JSON.stringify({ type: "finish", player_id: playerId.current }));
   }
 
-  return { screen, elapsedMs, ranking, playerName, join, start, finish };
+  function playAgain() {
+    if (attemptsUsed.current >= 3) {
+      playerId.current = crypto.randomUUID();
+      attemptsUsed.current = 0;
+    }
+    setElapsedMs(0);
+    setScreen("join");
+  }
+
+  return { screen, elapsedMs, ranking, playerName, join, start, finish, playAgain };
 }

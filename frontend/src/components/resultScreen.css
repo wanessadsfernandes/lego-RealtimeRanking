@@ -1,0 +1,53 @@
+.result-card{
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 280px;
+    margin: 0 auto 28px;
+}
+
+.result-label{
+    font-family: 'Nunito';
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: #8a8a80;
+    margin: 0 0 12px;
+}
+
+.result-bar{
+    width: 34px;
+    height: 5px;
+    background: var(--orange);
+    border-radius: 3px;
+    margin: 0 auto 12px;
+}
+
+.result-time{
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--navy);
+    margin: 0 0 6px;
+}
+
+.result-position{
+    font-family: 'Baloo 2';
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--green-2);
+    margin: 0;
+}
+
+.screen-cream button.btn-play-again{
+    background: var(--green);
+    box-shadow: 0 5px 0 var(--green-2);
+}
+
+.screen-cream button.btn-play-again:active:not(:disabled){
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--green-2);
+}
+
+

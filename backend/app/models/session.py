@@ -8,6 +8,7 @@ class Player:
     name: str 
     elapsed_ms: float | None = None
     finished_at: datetime | None = None
+    attempts: int = 0 
 
 @dataclass
 class GameSession: 
