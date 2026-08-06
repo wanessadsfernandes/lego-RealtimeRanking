@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ServerMessage, RankingEntry } from "../types";
-import { WS_URL } from "../config";          
+import { WS_URL, API_URL } from "../config";   
 
 export function useTelaoSocket(sessionId: string) {
   const ws = useRef<WebSocket | null>(null);
@@ -16,7 +16,7 @@ export function useTelaoSocket(sessionId: string) {
     const socket = new WebSocket(`${WS_URL}/ws/${sessionId}`);
     ws.current = socket;
 
-    socket.onmessage = (event) => {
+    socket.onmessage = async (event) => {          
       const data: ServerMessage = JSON.parse(event.data);
 
       switch (data.type) {
@@ -31,15 +31,20 @@ export function useTelaoSocket(sessionId: string) {
           }, 100);
           break;
         }
-        case "finished":
+        case "finished": {
           if (tickInterval.current) {
             clearInterval(tickInterval.current);
             tickInterval.current = null;
           }
           setElapsedMs(data.elapsed_ms);
-          setRanking(data.ranking);
+
+          const res = await fetch(`${API_URL}/api/ranking/top5`);
+          const top5: RankingEntry[] = await res.json();
+          setRanking(top5);
+
           setStatus("result");
           break;
+        }
       }
     };
 

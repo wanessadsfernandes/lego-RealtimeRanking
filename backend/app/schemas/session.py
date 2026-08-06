@@ -17,3 +17,10 @@ class WSMessage(BaseModel):
     type: str               # "join" | "start" | "finish" | "state"
     name: str | None = None
     elapsed_ms: float | None = None
+
+class RankingCreate(BaseModel):
+    nome_jogador: str
+    tempo_segundos: float
+
+    class Config:
+        from_attributes = True

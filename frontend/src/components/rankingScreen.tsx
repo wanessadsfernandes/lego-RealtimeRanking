@@ -1,6 +1,9 @@
+import "./rankingScreen.css";
 import type { RankingEntry } from "../types";
 
 type Props = { ranking: RankingEntry[]; playerName: string };
+
+const BADGE_COLORS = ["#F0A400", "#9AA6BE", "#C9782F", "#16305F", "#16305F"];
 
 export function RankingScreen({ ranking, playerName }: Props) {
   const myPosition = ranking.find((r) => r.name === playerName)?.position;
@@ -10,9 +13,16 @@ export function RankingScreen({ ranking, playerName }: Props) {
       <h2>🏆 Ranking do Desafio</h2>
       {myPosition && <p>Você ficou em {myPosition}º lugar!</p>}
       <ul className="rank-list">
-        {ranking.map((r) => (
+        {ranking.map((r, index) => (
           <li key={r.position} className={r.name === playerName ? "me" : ""}>
-            <span>{r.position}º</span> <span>{r.name}</span> <span>{(r.elapsed_ms / 1000).toFixed(1)}s</span>
+            <span
+              className="rank-badge"
+              style={{ background: BADGE_COLORS[index] ?? "#7C8FBC" }}
+            >
+              {r.position}
+            </span>
+            <span className="rank-name">{r.name}</span>
+            <span className="rank-time">{(r.elapsed_ms / 1000).toFixed(1)}s</span>
           </li>
         ))}
       </ul>

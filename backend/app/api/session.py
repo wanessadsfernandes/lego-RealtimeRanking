@@ -3,7 +3,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from app.core.config import settings
 from app.services.session_service import session_manager 
-from app.schemas.session import CreateSessionResponse
+from app.schemas.session import CreateSessionResponse, RankingCreate
 
 router = APIRouter(prefix="/api/sessions", tags=["sessions"])
 
