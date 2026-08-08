@@ -2,27 +2,29 @@ import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { useGameSocket } from "../hooks/useGameSocket";
 import { ScanScreen } from "../components/scanScreen";
+import { WaitingScreen } from "../components/waitingScreen";
 import { TimerScreen } from "../components/timerScreen";
-import { ResultScreen } from "../components/resultScreen";
+import { WaitingResultsScreen } from "../components/waitingResultsScreen";
+import { RankingScreen } from "../components/rankingScreen";
 
 export function PlayerPage() {
-    const { sessionId } = useParams<{ sessionId: string }>();
-    const playerId = useMemo(() => crypto.randomUUID(), []);
+  const { sessionId } = useParams<{ sessionId: string }>();
+  const playerId = useMemo(() => crypto.randomUUID(), []);
 
-    const { screen, elapsedMs, ranking, playerName, join, start, finish, playAgain } = useGameSocket(sessionId ?? "", playerId);
+  const { screen, elapsedMs, ranking, playerName, totalCount, finishedCount, join, finish } =
+    useGameSocket(sessionId ?? "", playerId);
 
-    if (!sessionId) return <p>Sessão inválida.</p>
+  if (!sessionId) return <p>Sessão inválida.</p>;
 
-    return (
-        <div className="app">
-            {screen === "join" && <ScanScreen onJoin={join} onStart={start} />}
-            {screen === "timer" && <TimerScreen elapsedMs={elapsedMs} onFinish={finish} />}
-            {screen === "result" && ( 
-                <ResultScreen
-                    position={ranking.find((r) => r.name === playerName)?.position}
-                    elapsedMs={elapsedMs}
-                    onPlayAgain={playAgain}
-                />)}
-        </div>
-    );
+  return (
+    <div className="app">
+      {screen === "join" && <ScanScreen onJoin={join} />}
+      {screen === "waiting" && <WaitingScreen totalCount={totalCount} />}
+      {screen === "timer" && <TimerScreen elapsedMs={elapsedMs} onFinish={finish} />}
+      {screen === "waitingResults" && (
+        <WaitingResultsScreen finishedCount={finishedCount} totalCount={totalCount} />
+      )}
+      {screen === "result" && <RankingScreen ranking={ranking} playerName={playerName} />}
+    </div>
+  );
 }

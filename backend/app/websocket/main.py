@@ -21,8 +21,15 @@ class ConnectionManager:
             self.rooms[session_id].remove(ws)
 
     async def broadcast(self, session_id: str, message: dict):
-        for ws in self.rooms.get(session_id, []):
-            await ws.send_json(message)
+        dead_connections = []
+        for ws in list(self.rooms.get(session_id, [])):
+            try:
+                await ws.send_json(message)
+            except Exception:
+                dead_connections.append(ws)
+
+        for ws in dead_connections:
+            self.disconnect(session_id, ws)
 
     async def _tick_loop(self, session_id: str, start_timestamp: float):
         while True:
@@ -43,6 +50,27 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
+
+async def _persist_result(session_id: str, player_id: str, elapsed: float):
+    session = session_manager.get(session_id)
+    player_name = session.players[player_id].name
+
+    async with SessionLocal() as db:
+        db.add(Ranking(session_id=session_id, nome_jogador=player_name, tempo_segundos=elapsed / 1000))
+        await db.commit()
+
+
+async def _end_round(session_id: str):
+    manager.stop_ticking(session_id)
+    session_manager.end_round(session_id)
+    session = session_manager.get(session_id)
+    ranking = [
+        {"position": i + 1, "name": p.name, "elapsed_ms": p.elapsed_ms}
+        for i, p in enumerate(session.ranking())
+    ]
+    await manager.broadcast(session_id, {"type": "round_finished", "ranking": ranking})
+
+
 @router.websocket("/ws/{session_id}")
 async def websocket_endpoint(websocket: WebSocket, session_id: str):
     await manager.connect(session_id, websocket)
@@ -52,39 +80,44 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str):
             msg_type = data.get("type")
 
             if msg_type == "join":
+                session = session_manager.get(session_id)
+                if session is None:
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Sessão não encontrada. Escaneie o QR Code novamente."
+                    })
+                    continue
                 player = session_manager.add_player(session_id, data["player_id"], data["name"])
-                await manager.broadcast(session_id, {"type": "player_joined", "name": player.name})
-
-            elif msg_type == "start":
-                ts = session_manager.start(session_id, data["player_id"])
                 await manager.broadcast(session_id, {
-                    "type": "started", "start_timestamp": ts, "name": data.get("name")
+                    "type": "player_joined",
+                    "name": player.name,
+                    "total_count": len(session.players),
                 })
-                manager.start_ticking(session_id, ts)   
+
+            elif msg_type == "start_round":
+                ts = session_manager.start_round(session_id)
+                await manager.broadcast(session_id, {"type": "round_started", "start_timestamp": ts})
+                manager.start_ticking(session_id, ts)
 
             elif msg_type == "finish":
-                manager.stop_ticking(session_id)         
                 elapsed = session_manager.finish(session_id, data["player_id"])
+
                 session = session_manager.get(session_id)
-                player_name = session.players[data["player_id"]].name
-
-                async with SessionLocal() as db:
-                    novo_registro = Ranking(
-                        session_id=session_id,
-                        nome_jogador=player_name,
-                        tempo_segundos=elapsed / 1000,
-                    )
-                    db.add(novo_registro)
-                    await db.commit()
-
-                ranking = [
-                    {"position": i + 1, "name": p.name, "elapsed_ms": p.elapsed_ms}
-                    for i, p in enumerate(session.ranking())
-                ]
+                finished_count = sum(1 for p in session.players.values() if p.elapsed_ms is not None)
                 await manager.broadcast(session_id, {
-                    "type": "finished", "elapsed_ms": elapsed, "ranking": ranking
+                    "type": "progress",
+                    "finished_count": finished_count,
+                    "total_count": len(session.players),
                 })
+
+                asyncio.create_task(_persist_result(session_id, data["player_id"], elapsed))
+
+                if session_manager.all_finished(session_id):
+                    await _end_round(session_id)
+
+            elif msg_type == "end_round":
+                await _end_round(session_id)
 
     except WebSocketDisconnect:
         manager.disconnect(session_id, websocket)
-        manager.stop_ticking(session_id)   
+        manager.stop_ticking(session_id)

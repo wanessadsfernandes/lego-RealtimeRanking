@@ -1,13 +1,15 @@
 export type RankingEntry = {
-    position: number;
-    name: string;
-    elapsed_ms: number;
+  position: number;
+  name: string;
+  elapsed_ms: number;
 };
 
-export type ServerMessage = 
-    | { type: "player_joined"; name: string }
-    | { type: "started"; start_timestamp: number; name: string }
-    | { type: "tick"; elapsed_ms: number }
-    | { type: "finished"; elapsed_ms: number; ranking: RankingEntry[] }
+export type ServerMessage =
+  | { type: "player_joined"; name: string; total_count: number }
+  | { type: "round_started"; start_timestamp: number }
+  | { type: "tick"; elapsed_ms: number }
+  | { type: "progress"; finished_count: number; total_count: number }
+  | { type: "round_finished"; ranking: RankingEntry[] }
+  | { type: "error"; message: string };
 
-export type Screen = "join" | "timer" | "result"; 
+export type Screen = "join" | "waiting" | "timer" | "waitingResults" | "result";

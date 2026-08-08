@@ -2,9 +2,9 @@ import { useState } from "react";
 import { CopyrightFooter } from "./footer";
 import "./scanScreen.css"
 
-type Props = { onJoin: (name: string) => void; onStart: (name: string) => void };
+type Props = { onJoin: (name: string) => void;  };
 
-export function ScanScreen({ onJoin, onStart }: Props) {
+export function ScanScreen({ onJoin }: Props) {
   const [name, setName] = useState("");
 
   return (
@@ -17,7 +17,6 @@ export function ScanScreen({ onJoin, onStart }: Props) {
         disabled={name.trim().length === 0}
         onClick={() => {
           onJoin(name.trim());
-          onStart(name.trim());
         }}
       >
         Iniciar cronômetro ▶
