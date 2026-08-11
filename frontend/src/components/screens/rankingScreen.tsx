@@ -1,5 +1,7 @@
-import "./rankingScreen.css";
-import type { RankingEntry } from "../types";
+import { Trophy } from "lucide-react";
+import type { RankingEntry } from "../../types";
+import "../style/rankingScreen.css";
+import { Footer } from "../footer";
 
 type Props = { ranking: RankingEntry[]; playerName: string };
 
@@ -10,15 +12,13 @@ export function RankingScreen({ ranking, playerName }: Props) {
 
   return (
     <div className="screen screen-cream">
-      <h2>🏆 Ranking do Desafio</h2>
+      <Trophy size={30} color="var(--yellow-2)" strokeWidth={2.2} style={{ marginBottom: 6 }} />
+      <h2>Ranking do Desafio</h2>
       {myPosition && <p>Você ficou em {myPosition}º lugar!</p>}
       <ul className="rank-list">
         {ranking.map((r, index) => (
           <li key={r.position} className={r.name === playerName ? "me" : ""}>
-            <span
-              className="rank-badge"
-              style={{ background: BADGE_COLORS[index] ?? "#7C8FBC" }}
-            >
+            <span className="rank-badge" style={{ background: BADGE_COLORS[index] ?? "#7C8FBC" }}>
               {r.position}
             </span>
             <span className="rank-name">{r.name}</span>
@@ -26,6 +26,7 @@ export function RankingScreen({ ranking, playerName }: Props) {
           </li>
         ))}
       </ul>
+      <Footer theme="dark" />
     </div>
   );
 }

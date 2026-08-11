@@ -1,9 +1,13 @@
-type Props = { variant?: "dark" | "light" | "onYellow" };
+import "./footer.css";
 
-export function CopyrightFooter({ variant = "dark" }: Props) {
-    return (
-        <p className={`screen-credit ${variant}`}>
-            © 2026 Wanessa de Souza Fernandes. Todos os direitos reservados.
-        </p> 
-    );
+type FooterProps = {
+  theme?: 'light' | 'dark';
+};
+
+export function Footer({ theme = 'light' }: FooterProps) {
+  return (
+    <footer className={`site-footer ${theme}`}>
+      © 2026 Wanessa de Souza Fernandes. Todos os direitos reservados.
+    </footer>
+  );
 }

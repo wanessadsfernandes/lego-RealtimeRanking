@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { useGameSocket } from "../hooks/useGameSocket";
-import { ScanScreen } from "../components/scanScreen";
-import { WaitingScreen } from "../components/waitingScreen";
-import { TimerScreen } from "../components/timerScreen";
-import { WaitingResultsScreen } from "../components/waitingResultsScreen";
-import { RankingScreen } from "../components/rankingScreen";
+import { ScanScreen } from "../components/screens/scanScreen";
+import { WaitingScreen } from "../components/screens/waitingScreen";
+import { TimerScreen } from "../components/screens/timerScreen";
+import { WaitingResultsScreen } from "../components/screens/waitingResultsScreen";
+import { RankingScreen } from "../components/screens/rankingScreen";
 
 export function PlayerPage() {
   const { sessionId } = useParams<{ sessionId: string }>();

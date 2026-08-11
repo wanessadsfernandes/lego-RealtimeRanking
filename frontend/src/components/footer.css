@@ -1,0 +1,21 @@
+.site-footer {
+  position: absolute; 
+  bottom: 0; 
+  left: 0;
+  width: 100%;
+  text-align: center;
+  padding: 16px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  background: transparent; 
+  border: none;
+}
+
+.site-footer.light {
+  color: var(--navy); 
+}
+
+.site-footer.dark {
+  color: var(--cream); 
+}
