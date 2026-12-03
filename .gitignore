@@ -1,18 +1,16 @@
-# Python
-backend/.venv/
-__pycache__/
-*.py[cod]
+# Ambiente (credenciais)
+.env
+.env.local
 
-# Node
+# Backend (Go)
+backend/*.exe
+backend/server
+
+# Frontend
 frontend/node_modules/
 frontend/dist/
 
-# Ambiente
-.env
-
-# VS Code
+# Editor e sistema
 .vscode/
-
-# Sistema
 .DS_Store
 Thumbs.db
