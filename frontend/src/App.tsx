@@ -1,10 +1,10 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { TelaoPage } from "./pages/telaoPage";
-import { PlayerPage } from "./pages/playerPage";
-import { StyleGuidePage } from "./pages/styleGuidePage";
-import { Footer } from "./components/footer";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Footer } from "./components/Footer";
+import { PlayerPage } from "./pages/PlayerPage";
+import { StyleGuidePage } from "./pages/StyleGuidePage";
+import { TelaoPage } from "./pages/TelaoPage";
 
-function App() {
+export default function App() {
   return (
     <BrowserRouter>
       <Routes>
@@ -16,5 +16,3 @@ function App() {
     </BrowserRouter>
   );
 }
-
-export default App;
