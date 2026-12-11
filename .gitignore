@@ -7,7 +7,7 @@ backend/*.exe
 backend/server
 
 # Frontend
-frontend/node_modules/
+node_modules/
 frontend/dist/
 
 # Editor e sistema

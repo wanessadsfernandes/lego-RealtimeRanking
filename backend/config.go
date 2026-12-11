@@ -18,7 +18,7 @@ func loadConfig() config {
 	_ = godotenv.Load() // o arquivo .env é opcional (útil em desenvolvimento)
 
 	return config{
-		Port:        getenv("PORT", "8000"),
+		Port:        getenv("PORT", "8080"),
 		FrontendURL: strings.TrimRight(getenv("FRONTEND_URL", "http://localhost:5173"), "/"),
 		CORSOrigins: splitList(getenv("CORS_ORIGINS", "http://localhost:5173,https://lego-realtime-ranking.vercel.app")),
 		DatabaseURL: os.Getenv("DATABASE_URL"),

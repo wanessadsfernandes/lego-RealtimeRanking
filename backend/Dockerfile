@@ -7,6 +7,6 @@ RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /server .
 
 FROM gcr.io/distroless/static-debian12
 COPY --from=build /server /server
-ENV PORT=8000
-EXPOSE 8000
+ENV PORT=8080
+EXPOSE 8080
 ENTRYPOINT ["/server"]

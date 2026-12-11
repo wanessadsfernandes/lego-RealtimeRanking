@@ -14,21 +14,17 @@ backend/    Go: API HTTP, WebSocket e PostgreSQL
 Pré-requisitos: Go 1.25+ e Node 20+.
 
 ```bash
-# backend → http://localhost:8000
-cd backend
-cp .env.example .env   # ajuste se necessário; DATABASE_URL é opcional
-go run .
-
-# frontend → http://localhost:5173
-cd frontend
-npm install
-npm run dev
+npm install            # instala também as dependências do frontend
+npm run dev            # backend em :8080 + frontend em :5173, no mesmo terminal
 ```
+
+Opcionalmente, copie `backend/.env.example` para `backend/.env` (o `DATABASE_URL` é opcional).
+Para rodar só um dos lados: `npm run dev:api` ou `npm run dev:web`.
 
 Abra `http://localhost:5173` (telão) e escaneie o QR Code. Para testar pelo celular na mesma rede,
 rode o Vite com `--host`, use o IP da máquina em `FRONTEND_URL`/`CORS_ORIGINS` e em `VITE_API_URL`.
 
-Testes do backend: `cd backend && go test ./...`
+Testes do backend: `npm test`
 
 ## Configuração
 
@@ -36,7 +32,7 @@ Testes do backend: `cd backend && go test ./...`
 
 | Variável       | Padrão                                                          | Uso                                         |
 | -------------- | --------------------------------------------------------------- | ------------------------------------------- |
-| `PORT`         | `8000`                                                          | Porta HTTP                                  |
+| `PORT`         | `8080`                                                          | Porta HTTP                                  |
 | `FRONTEND_URL` | `http://localhost:5173`                                         | Base do link do QR Code                     |
 | `CORS_ORIGINS` | `http://localhost:5173,https://lego-realtime-ranking.vercel.app` | Origens aceitas na API e no WebSocket       |
 | `DATABASE_URL` | —                                                               | PostgreSQL. Sem ela, os tempos não são salvos |
@@ -45,7 +41,7 @@ Testes do backend: `cd backend && go test ./...`
 
 | Variável       | Padrão                  | Uso                |
 | -------------- | ----------------------- | ------------------ |
-| `VITE_API_URL` | `http://localhost:8000` | Endereço do backend |
+| `VITE_API_URL` | `http://localhost:8080` | Endereço do backend |
 
 ## API
 
