@@ -51,14 +51,21 @@ func TestRoundOverWebSocket(t *testing.T) {
 	expect(ctx, t, telao, "lobby")
 	send(ctx, t, bia, incoming{Type: "join", Name: "Bia"})
 	expect(ctx, t, bia, "joined")
-	if got := expect(ctx, t, telao, "lobby")["total_count"]; got != 2.0 {
+	lobby := expect(ctx, t, telao, "lobby")
+	if got := lobby["total_count"]; got != 2.0 {
 		t.Fatalf("total_count = %v, quer 2", got)
+	}
+	if players := lobby["players"].([]any); players[0].(map[string]any)["name"] != "Ana" {
+		t.Fatalf("players = %v, quer Ana primeiro", players)
 	}
 
 	send(ctx, t, telao, incoming{Type: "start_round"})
 	expect(ctx, t, ana, "round_started")
 
 	send(ctx, t, ana, incoming{Type: "finish"})
+	if _, ok := expect(ctx, t, ana, "finished")["elapsed_ms"].(float64); !ok {
+		t.Fatal("finished sem elapsed_ms")
+	}
 	expect(ctx, t, telao, "progress")
 	send(ctx, t, bia, incoming{Type: "finish"})
 	expect(ctx, t, telao, "progress")

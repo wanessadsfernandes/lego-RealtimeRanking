@@ -35,6 +35,12 @@ type RankingEntry struct {
 	ElapsedMS int64  `json:"elapsed_ms"`
 }
 
+// PlayerInfo identifica um jogador na sala de espera.
+type PlayerInfo struct {
+	PlayerID string `json:"player_id"`
+	Name     string `json:"name"`
+}
+
 // game guarda o estado de uma rodada. Não é seguro para uso concorrente:
 // quem chama é responsável pela sincronização.
 type game struct {
@@ -102,6 +108,15 @@ func (g *game) end() bool {
 	}
 	g.phase = phaseFinished
 	return true
+}
+
+// roster lista os jogadores na ordem em que entraram.
+func (g *game) roster() []PlayerInfo {
+	list := make([]PlayerInfo, len(g.players))
+	for i, p := range g.players {
+		list[i] = PlayerInfo{PlayerID: p.id, Name: p.name}
+	}
+	return list
 }
 
 func (g *game) progress() (finished, total int) {

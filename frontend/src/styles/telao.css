@@ -1,51 +1,340 @@
-/* Fundo amarelo animado da tela de espera do telão */
+/* ---------- Fundo amarelo (identidade oficial) ---------- */
 
 @keyframes drift{
   from{ background-position:0 0; }
   to{ background-position:140px 140px; }
 }
 
-@keyframes float{
-  0%, 100%{ transform:translateY(0); }
-  50%{ transform:translateY(-18px); }
-}
-
-.telao-bg{
-  position:relative;
-  overflow:hidden;
+.page-yellow{
   background:#F5C518;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='none' stroke='%23D89A00' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M22 30c0-4.5 3.4-8 7.6-8 3.3 0 5.7 2.1 6.4 4.3 0.7-2.2 3.1-4.3 6.4-4.3 4.2 0 7.6 3.5 7.6 8 0 7-14 17-14 17S22 37 22 30z'/%3E%3Crect x='80' y='18' width='36' height='13' rx='6.5' transform='rotate(32 98 24.5)'/%3E%3Cline x1='18' y1='95' x2='46' y2='122' stroke-width='7' transform='rotate(-6 32 108)'/%3E%3Cpath d='M100 92c0-3.2 2.4-5.6 5.3-5.6 2.3 0 4 1.5 4.5 3 0.5-1.5 2.2-3 4.5-3 2.9 0 5.3 2.4 5.3 5.6 0 4.9-9.8 11.9-9.8 11.9S100 96.9 100 92z'/%3E%3Crect x='30' y='58' width='30' height='11' rx='5.5' transform='rotate(-18 45 63.5)'/%3E%3C/g%3E%3C/svg%3E");
   background-size:140px 140px;
   animation:drift 14s linear infinite;
 }
+.page-yellow .site-footer{ color:var(--ink-on-yellow); }
 
-.telao-bg .screen{
-  position:relative;
-  z-index:2;
+/* Painel branco grande do telão */
+.panel{
   background:var(--white);
-  box-shadow:0 20px 50px rgba(90,58,13,.25);
-}
-.telao-bg .screen > p{ color:#5A3A0D; }
-
-.qr-code{
-  border-radius:16px;
-  box-shadow:0 6px 16px rgba(22,48,95,.15);
-  margin-bottom:14px;
+  border-radius:32px;
+  box-shadow:0 24px 60px rgba(90,58,13,.28);
 }
 
-.session-id{
-  font-size:11px !important;
-  opacity:.7;
+/* Todo o telão é desenhado para 1280 px e reduz em telas menores */
+.page-header.large{ padding:28px 48px; font-size:22px; }
+
+/* ---------- 1. Boas-vindas ---------- */
+
+.intro{
+  width:min(960px, 100%);
+  padding:64px clamp(24px, 6vw, 72px) 48px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
 }
 
-.floating-shape{
-  position:absolute;
+.intro-title{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:clamp(40px, 5vw, 64px);
+  line-height:1;
+  color:var(--navy);
+  margin-bottom:16px;
+}
+
+.intro-lead{
+  font-weight:700;
+  font-size:clamp(17px, 1.8vw, 22px);
+  color:var(--ink-soft);
+  margin-bottom:48px;
+}
+
+.intro-steps{
+  list-style:none;
+  width:100%;
+  margin:0 0 48px;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+  gap:24px;
+}
+
+.intro-steps li{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:14px;
+  font-weight:800;
+  font-size:clamp(16px, 1.7vw, 21px);
+  line-height:1.3;
+  color:var(--navy);
+}
+
+.step-number{
+  display:grid;
+  place-items:center;
+  width:64px;
+  height:64px;
   border-radius:50%;
-  opacity:.35;
-  z-index:1;
-  animation:float 6s ease-in-out infinite;
+  background:var(--navy);
+  color:var(--yellow);
+  font-family:var(--font-display);
+  font-size:30px;
 }
-.floating-shape.green{ background:var(--green); width:70px; height:70px; top:12%; left:10%; }
-.floating-shape.orange{ background:var(--orange); width:50px; height:50px; top:70%; left:15%; animation-delay:1.5s; }
-.floating-shape.navy{ background:var(--navy); width:40px; height:40px; top:20%; right:12%; animation-delay:.8s; }
-.floating-shape.green2{ background:var(--green); width:30px; height:30px; bottom:15%; right:18%; animation-delay:2.2s; }
+
+/* Barra que mostra quanto falta para o QR Code aparecer */
+.intro-timer{
+  width:320px;
+  max-width:100%;
+  height:8px;
+  border-radius:999px;
+  background:var(--yellow-soft);
+  overflow:hidden;
+}
+.intro-timer > span{
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:var(--yellow-2);
+  animation:fill-bar var(--intro-duration) linear forwards;
+}
+
+@keyframes fill-bar{
+  from{ width:0; }
+  to{ width:100%; }
+}
+
+@media (max-width:720px){
+  .intro-steps{ grid-template-columns:1fr; }
+}
+
+/* ---------- 2. QR Code e sala ---------- */
+
+.lobby{
+  width:100%;
+  max-width:1132px;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:stretch;
+  gap:32px;
+}
+
+.qr-panel{
+  flex:0 1 620px;
+  padding:40px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+
+.qr-panel img{
+  display:block;
+  width:min(440px, 100%);
+  height:auto;
+  aspect-ratio:1;
+  image-rendering:pixelated;
+}
+
+.qr-caption{
+  margin-top:24px;
+  font-weight:800;
+  font-size:24px;
+  color:var(--navy);
+}
+
+.qr-session{
+  margin-top:4px;
+  font-weight:700;
+  font-size:16px;
+  color:var(--ink-soft);
+}
+
+.room-panel{
+  flex:0 1 480px;
+  min-height:420px;
+  padding:40px;
+  display:flex;
+  flex-direction:column;
+}
+
+.room-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:8px;
+}
+
+.room-title{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:34px;
+  line-height:1.1;
+  color:var(--navy);
+}
+
+.room-lead{
+  font-weight:700;
+  font-size:16px;
+  color:var(--ink-soft);
+  margin-bottom:24px;
+}
+
+.room-panel .chips{
+  flex:1;
+  justify-content:flex-start;
+  align-content:flex-start;
+  gap:10px;
+  margin-bottom:24px;
+}
+.room-panel .chip{ padding:6px 14px 6px 6px; font-size:16px; }
+.room-panel .avatar{ width:30px; height:30px; font-size:15px; }
+
+.room-panel .btn{ padding:20px; font-size:22px; border-radius:18px; }
+
+/* Empilhados: os dois painéis com a mesma largura */
+@media (max-width:1180px){
+  .qr-panel, .room-panel{ flex:1 1 100%; max-width:620px; }
+  .room-panel{ min-height:0; }
+}
+
+/* ---------- 3. Rodada em andamento ---------- */
+
+.live{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  width:100%;
+}
+
+.badge-live{ padding:8px 20px; font-size:18px; margin-bottom:20px; }
+.badge-live::before{
+  content:"";
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--orange);
+  animation:blink 1.4s ease-in-out infinite;
+}
+
+@keyframes blink{ 50%{ opacity:.25; } }
+
+.live .clock{
+  font-size:clamp(80px, 16vw, 208px);
+  margin-bottom:48px;
+}
+
+.live .prepare{ font-size:clamp(28px, 3vw, 40px); }
+.live .countdown{ font-size:clamp(160px, 22vw, 260px); margin-bottom:24px; }
+
+.live .progress-label{ font-size:24px; color:var(--ink-on-navy); margin-bottom:14px; }
+.live .progress{ width:min(640px, 100%); height:16px; background:var(--navy-2); margin-bottom:48px; }
+.live .progress > span{ background:var(--yellow); }
+
+.live .btn{ padding:18px 36px; font-size:20px; border-radius:18px; }
+
+/* ---------- 4. Ranking ---------- */
+
+.results{
+  width:100%;
+  max-width:1088px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+.results-heading{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-bottom:28px;
+}
+
+.results-title{
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:clamp(38px, 4.4vw, 56px);
+  line-height:1;
+  color:var(--navy);
+}
+
+.top3,
+.others{
+  list-style:none;
+  width:100%;
+  margin:0;
+  padding:0;
+  display:grid;
+  grid-template-columns:repeat(3, minmax(0, 1fr));
+}
+
+.top3{ gap:24px; margin-bottom:24px; }
+
+.top-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:24px;
+  border-radius:28px;
+  border:3px solid var(--medal);
+  background:var(--white);
+  box-shadow:0 16px 36px rgba(22,48,95,.12);
+}
+.top-card.pos-1{ --medal:var(--gold); }
+.top-card.pos-2{ --medal:var(--silver); }
+.top-card.pos-3{ --medal:var(--bronze); }
+
+.top-pos{
+  display:grid;
+  place-items:center;
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:var(--medal);
+  color:var(--navy);
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:26px;
+}
+
+.top-name{
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  font-family:var(--font-display);
+  font-weight:800;
+  font-size:30px;
+  line-height:1.1;
+  color:var(--navy);
+}
+
+.top-time{
+  font-family:var(--font-clock);
+  font-weight:700;
+  font-size:26px;
+  color:var(--navy-2);
+}
+
+.others{ gap:10px 24px; margin-bottom:32px; }
+.others li{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:10px 18px;
+  border-radius:16px;
+  background:var(--white);
+}
+.others .rank-pos{ width:32px; height:32px; font-size:15px; }
+.others .rank-name{ font-size:18px; }
+.others .rank-time{ font-size:17px; }
+
+.results .btn{ padding:18px 36px; font-size:20px; border-radius:18px; }
+
+@media (max-width:860px){
+  .top3, .others{ grid-template-columns:1fr; }
+}

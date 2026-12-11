@@ -78,9 +78,13 @@ func (r *room) drop(c *client) {
 	}
 }
 
+func (r *room) lobbyMsg() msg {
+	players := r.game.roster()
+	return msg{"type": "lobby", "total_count": len(players), "players": players}
+}
+
 func (r *room) broadcastLobby() {
-	_, total := r.game.progress()
-	r.broadcast(msg{"type": "lobby", "total_count": total})
+	r.broadcast(r.lobbyMsg())
 }
 
 func (r *room) endRound() {
@@ -169,8 +173,7 @@ func (h *hub) addClient(rm *room, c *client) bool {
 
 	// Informa o estado atual a quem acabou de chegar.
 	if rm.game.phase == phaseLobby {
-		_, total := rm.game.progress()
-		rm.sendTo(c, msg{"type": "lobby", "total_count": total})
+		rm.sendTo(c, rm.lobbyMsg())
 	} else {
 		rm.sendTo(c, errorMsg(userMessage(errRoundStarted)))
 	}
@@ -225,6 +228,7 @@ func (h *hub) handle(rm *room, c *client, in incoming) {
 		if !ok {
 			return
 		}
+		rm.sendTo(c, msg{"type": "finished", "elapsed_ms": p.elapsed.Milliseconds()})
 		finished, total := rm.game.progress()
 		rm.broadcast(msg{"type": "progress", "finished_count": finished, "total_count": total})
 		if h.store != nil {

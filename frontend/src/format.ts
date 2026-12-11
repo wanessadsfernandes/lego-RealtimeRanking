@@ -7,7 +7,7 @@ export function formatClock(ms: number): string {
   return `${m}:${s}.${d}`;
 }
 
-/** 44700 → "44.7s" */
-export function formatSeconds(ms: number): string {
-  return `${(ms / 1000).toFixed(1)}s`;
+/** (1, "jogador", "jogadores") → "1 jogador" */
+export function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`;
 }

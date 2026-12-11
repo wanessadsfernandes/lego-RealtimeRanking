@@ -1,11 +1,31 @@
 :root{
+  /* Cores da marca */
   --navy:#16305F;
   --navy-2:#20407F;
-  --green:#2FA35C;
-  --green-2:#1F7E45;
+  --navy-edge:#0D1F3F;
   --yellow:#F7C325;
   --yellow-2:#F0A400;
-  --orange:#F0742A;
+  --yellow-soft:#FFF1C7;
+  --green:#2FA35C;
+  --green-2:#1F7E45;
+  --green-soft:#EAF9EF;
+  --orange:#C2410C;
   --cream:#FFF7E6;
   --white:#FFFFFF;
+
+  /* Texto */
+  --ink:#16305F;
+  --ink-soft:#5B6A88;
+  --ink-on-navy:#C9D6EE;
+  --ink-on-yellow:#5A3A0D;
+
+  /* Medalhas */
+  --gold:#F0A400;
+  --silver:#B8C2D6;
+  --bronze:#D99257;
+
+  /* Tipografia */
+  --font-display:'Baloo 2', sans-serif;
+  --font-body:'Nunito', sans-serif;
+  --font-clock:'Space Mono', monospace;
 }

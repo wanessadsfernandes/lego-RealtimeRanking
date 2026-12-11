@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WS_URL } from "../config";
-import type { ClientMessage, Phase, RankingEntry, ServerMessage } from "../types";
+import type { ClientMessage, Phase, PlayerInfo, RankingEntry, ServerMessage } from "../types";
 
 /** Conecta à sessão e acompanha o estado da rodada. Usado pelo telão e pelos jogadores. */
 export function useGameSocket(sessionId: string | undefined) {
@@ -8,8 +8,11 @@ export function useGameSocket(sessionId: string | undefined) {
   const [connected, setConnected] = useState(false);
   const [phase, setPhase] = useState<Phase>("lobby");
   const [playerId, setPlayerId] = useState<string | null>(null);
+  const [players, setPlayers] = useState<PlayerInfo[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [finishedCount, setFinishedCount] = useState(0);
+  // Tempo oficial deste jogador, medido pelo servidor.
+  const [myElapsedMs, setMyElapsedMs] = useState<number | null>(null);
   // Instante (performance.now) em que o cronômetro começa, já descontada a contagem regressiva.
   const [startsAt, setStartsAt] = useState<number | null>(null);
   const [ranking, setRanking] = useState<RankingEntry[]>([]);
@@ -29,11 +32,15 @@ export function useGameSocket(sessionId: string | undefined) {
           setPlayerId(msg.player_id);
           break;
         case "lobby":
+          setPlayers(msg.players);
           setTotalCount(msg.total_count);
           break;
         case "round_started":
           setStartsAt(performance.now() + msg.countdown_ms);
           setPhase("playing");
+          break;
+        case "finished":
+          setMyElapsedMs(msg.elapsed_ms);
           break;
         case "progress":
           setFinishedCount(msg.finished_count);
@@ -65,5 +72,17 @@ export function useGameSocket(sessionId: string | undefined) {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(msg));
   }, []);
 
-  return { connected, phase, playerId, totalCount, finishedCount, startsAt, ranking, error, send };
+  return {
+    connected,
+    phase,
+    playerId,
+    players,
+    totalCount,
+    finishedCount,
+    myElapsedMs,
+    startsAt,
+    ranking,
+    error,
+    send,
+  };
 }
