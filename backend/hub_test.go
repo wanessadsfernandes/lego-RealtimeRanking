@@ -39,16 +39,20 @@ func TestRoundOverWebSocket(t *testing.T) {
 	}
 
 	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws/" + session.SessionID
+	// O telão conecta primeiro e por isso é quem controla a rodada.
 	telao := dial(ctx, t, wsURL)
-	ana := dial(ctx, t, wsURL)
-	bia := dial(ctx, t, wsURL)
-
 	if got := expect(ctx, t, telao, "lobby")["total_count"]; got != 0.0 {
 		t.Fatalf("total_count ao conectar = %v, quer 0", got)
 	}
+	ana := dial(ctx, t, wsURL)
+	bia := dial(ctx, t, wsURL)
+
 	send(ctx, t, ana, incoming{Type: "join", Name: " Ana "})
 	anaID := expect(ctx, t, ana, "joined")["player_id"]
 	expect(ctx, t, telao, "lobby")
+
+	// Jogador não pode iniciar: se a rodada tivesse começado, Bia não conseguiria entrar.
+	send(ctx, t, ana, incoming{Type: "start_round"})
 	send(ctx, t, bia, incoming{Type: "join", Name: "Bia"})
 	expect(ctx, t, bia, "joined")
 	lobby := expect(ctx, t, telao, "lobby")

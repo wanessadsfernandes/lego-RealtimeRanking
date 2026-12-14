@@ -47,6 +47,7 @@ type room struct {
 	mu      sync.Mutex
 	game    game
 	clients map[*client]struct{}
+	host    *client // o telão: primeira conexão da sala, a única que controla a rodada
 	closed  bool
 }
 
@@ -81,10 +82,6 @@ func (r *room) drop(c *client) {
 func (r *room) lobbyMsg() msg {
 	players := r.game.roster()
 	return msg{"type": "lobby", "total_count": len(players), "players": players}
-}
-
-func (r *room) broadcastLobby() {
-	r.broadcast(r.lobbyMsg())
 }
 
 func (r *room) endRound() {
@@ -170,6 +167,9 @@ func (h *hub) addClient(rm *room, c *client) bool {
 		return false
 	}
 	rm.clients[c] = struct{}{}
+	if rm.host == nil {
+		rm.host = c
+	}
 
 	// Informa o estado atual a quem acabou de chegar.
 	if rm.game.phase == phaseLobby {
@@ -186,7 +186,7 @@ func (h *hub) removeClient(rm *room, c *client) {
 
 	rm.drop(c)
 	if c.playerID != "" && rm.game.leave(c.playerID) {
-		rm.broadcastLobby()
+		rm.broadcast(rm.lobbyMsg())
 	}
 	if len(rm.clients) == 0 {
 		h.expireIfIdle(rm)
@@ -214,9 +214,12 @@ func (h *hub) handle(rm *room, c *client, in incoming) {
 		}
 		c.playerID = id
 		rm.sendTo(c, msg{"type": "joined", "player_id": id})
-		rm.broadcastLobby()
+		rm.broadcast(rm.lobbyMsg())
 
 	case "start_round":
+		if c != rm.host {
+			return
+		}
 		if err := rm.game.start(time.Now(), h.countdown); err != nil {
 			rm.sendTo(c, errorMsg(userMessage(err)))
 			return
@@ -239,7 +242,9 @@ func (h *hub) handle(rm *room, c *client, in incoming) {
 		}
 
 	case "end_round":
-		rm.endRound()
+		if c == rm.host {
+			rm.endRound()
+		}
 	}
 }
 
