@@ -66,6 +66,7 @@ pelo servidor.
 ## Deploy
 
 - **Frontend:** Vercel, com `VITE_API_URL` apontando para o backend (`vercel.json` já trata as rotas da SPA).
-- **Backend:** qualquer serviço que rode containers, usando `backend/Dockerfile`. Defina
+- **Backend:** qualquer serviço que rode containers, usando `backend/Dockerfile` (no Render: runtime
+  Docker, Root Directory `backend`; ou crie pelo Blueprint `render.yaml`). Defina
   `FRONTEND_URL`, `CORS_ORIGINS` e `DATABASE_URL`; a tabela `rankings` é criada automaticamente
   se ainda não existir.

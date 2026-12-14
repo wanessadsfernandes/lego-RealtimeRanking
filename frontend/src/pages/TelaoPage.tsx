@@ -1,17 +1,23 @@
 import { useEffect, useState } from "react";
-import { Timer } from "lucide-react";
 import { API_URL } from "../config";
 import { useElapsed } from "../hooks/useElapsed";
 import { useGameSocket } from "../hooks/useGameSocket";
-import { RoundClock } from "../components/RoundClock";
+import { Page } from "../components/Page";
 import { MessageScreen } from "../components/screens/MessageScreen";
-import { RankingScreen } from "../components/screens/RankingScreen";
+import { IntroPanel } from "../components/telao/IntroPanel";
+import { LivePanel } from "../components/telao/LivePanel";
+import { LobbyPanel } from "../components/telao/LobbyPanel";
+import { ResultsPanel } from "../components/telao/ResultsPanel";
 import "../styles/telao.css";
+
+/** Quanto tempo as instruções ficam na tela antes do QR Code. */
+const INTRO_MS = 6000;
 
 /** Tela do professor: cria a sessão, mostra o QR Code e controla a rodada. */
 export function TelaoPage() {
   const [sessionId, setSessionId] = useState<string>();
   const [createFailed, setCreateFailed] = useState(false);
+  const [showIntro, setShowIntro] = useState(true);
 
   useEffect(() => {
     let ignore = false; // evita criar duas sessões no StrictMode
@@ -31,72 +37,65 @@ export function TelaoPage() {
     };
   }, []);
 
-  const { phase, totalCount, finishedCount, startsAt, ranking, error, send } =
+  useEffect(() => {
+    const timer = setTimeout(() => setShowIntro(false), INTRO_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const { phase, players, finishedCount, totalCount, startsAt, ranking, error, send } =
     useGameSocket(sessionId);
   const elapsedMs = useElapsed(startsAt, phase === "playing");
 
   if (createFailed) {
     return (
-      <div className="app">
+      <Page large>
         <MessageScreen
           title="Servidor indisponível"
-          message="Não foi possível criar a sessão. Recarregue a página."
+          message="Não foi possível criar a sessão. Confira se o backend está no ar e recarregue a página."
         />
-      </div>
+      </Page>
     );
   }
 
-  if (!sessionId) {
-    return <div className="app">Criando sessão...</div>;
+  // As instruções seguram a tela enquanto a sessão é criada.
+  if (showIntro || !sessionId) {
+    return (
+      <Page tone="yellow" large>
+        <IntroPanel durationMs={INTRO_MS} />
+      </Page>
+    );
   }
 
   if (phase === "lobby") {
     return (
-      <div className="app telao-bg">
-        <span className="floating-shape green" />
-        <span className="floating-shape orange" />
-        <span className="floating-shape navy" />
-        <span className="floating-shape green2" />
-        <div className="screen screen-cream">
-          <h2>Escaneie para jogar</h2>
-          <img
-            className="qr-code"
-            src={`${API_URL}/api/sessions/${sessionId}/qrcode`}
-            alt="QR Code para entrar na sessão"
-            width={180}
-            height={180}
-          />
-          <p className="session-id">Sessão #{sessionId}</p>
-          <p>{totalCount} jogador(es) conectado(s)</p>
-          {error && <p className="notice">{error}</p>}
-          <button onClick={() => send({ type: "start_round" })} disabled={totalCount === 0}>
-            Iniciar para todos ▶
-          </button>
-        </div>
-      </div>
+      <Page tone="yellow" large>
+        <LobbyPanel
+          sessionId={sessionId}
+          players={players}
+          error={error}
+          onStart={() => send({ type: "start_round" })}
+        />
+      </Page>
     );
   }
 
   if (phase === "playing") {
     return (
-      <div className="app">
-        <div className="screen screen-navy">
-          <span className="status-badge">DESAFIO EM ANDAMENTO</span>
-          <Timer className="screen-icon" size={32} color="var(--yellow)" strokeWidth={2.2} />
-          <RoundClock elapsedMs={elapsedMs} />
-          <p>
-            {finishedCount} de {totalCount} finalizaram
-          </p>
-          {error && <p className="notice">{error}</p>}
-          <button onClick={() => send({ type: "end_round" })}>Encerrar rodada</button>
-        </div>
-      </div>
+      <Page tone="navy" large>
+        <LivePanel
+          elapsedMs={elapsedMs}
+          finishedCount={finishedCount}
+          totalCount={totalCount}
+          error={error}
+          onEnd={() => send({ type: "end_round" })}
+        />
+      </Page>
     );
   }
 
   return (
-    <div className="app">
-      <RankingScreen ranking={ranking} />
-    </div>
+    <Page large>
+      <ResultsPanel ranking={ranking} onNewRound={() => window.location.reload()} />
+    </Page>
   );
 }

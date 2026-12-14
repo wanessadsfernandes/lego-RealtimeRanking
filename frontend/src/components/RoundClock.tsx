@@ -3,7 +3,13 @@ import { formatClock } from "../format";
 /** Mostra a contagem regressiva (tempo negativo) ou o cronômetro. */
 export function RoundClock({ elapsedMs }: { elapsedMs: number }) {
   if (elapsedMs < 0) {
-    return <div className="countdown-display">{Math.ceil(-elapsedMs / 1000)}</div>;
+    const secondsLeft = Math.ceil(-elapsedMs / 1000);
+    // A key muda a cada número, reiniciando a animação de entrada.
+    return (
+      <div key={secondsLeft} className="countdown" aria-live="assertive">
+        {secondsLeft}
+      </div>
+    );
   }
-  return <div className="timer-display">{formatClock(elapsedMs)}</div>;
+  return <div className="clock">{formatClock(elapsedMs)}</div>;
 }

@@ -39,26 +39,37 @@ func TestRoundOverWebSocket(t *testing.T) {
 	}
 
 	wsURL := "ws" + strings.TrimPrefix(ts.URL, "http") + "/ws/" + session.SessionID
+	// O telão conecta primeiro e por isso é quem controla a rodada.
 	telao := dial(ctx, t, wsURL)
-	ana := dial(ctx, t, wsURL)
-	bia := dial(ctx, t, wsURL)
-
 	if got := expect(ctx, t, telao, "lobby")["total_count"]; got != 0.0 {
 		t.Fatalf("total_count ao conectar = %v, quer 0", got)
 	}
+	ana := dial(ctx, t, wsURL)
+	bia := dial(ctx, t, wsURL)
+
 	send(ctx, t, ana, incoming{Type: "join", Name: " Ana "})
 	anaID := expect(ctx, t, ana, "joined")["player_id"]
 	expect(ctx, t, telao, "lobby")
+
+	// Jogador não pode iniciar: se a rodada tivesse começado, Bia não conseguiria entrar.
+	send(ctx, t, ana, incoming{Type: "start_round"})
 	send(ctx, t, bia, incoming{Type: "join", Name: "Bia"})
 	expect(ctx, t, bia, "joined")
-	if got := expect(ctx, t, telao, "lobby")["total_count"]; got != 2.0 {
+	lobby := expect(ctx, t, telao, "lobby")
+	if got := lobby["total_count"]; got != 2.0 {
 		t.Fatalf("total_count = %v, quer 2", got)
+	}
+	if players := lobby["players"].([]any); players[0].(map[string]any)["name"] != "Ana" {
+		t.Fatalf("players = %v, quer Ana primeiro", players)
 	}
 
 	send(ctx, t, telao, incoming{Type: "start_round"})
 	expect(ctx, t, ana, "round_started")
 
 	send(ctx, t, ana, incoming{Type: "finish"})
+	if _, ok := expect(ctx, t, ana, "finished")["elapsed_ms"].(float64); !ok {
+		t.Fatal("finished sem elapsed_ms")
+	}
 	expect(ctx, t, telao, "progress")
 	send(ctx, t, bia, incoming{Type: "finish"})
 	expect(ctx, t, telao, "progress")

@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"image/color"
 	"log/slog"
 	"net/http"
 	"slices"
@@ -49,7 +50,7 @@ func (s *server) qrCode(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "sessão não encontrada", http.StatusNotFound)
 		return
 	}
-	png, err := qrcode.Encode(s.joinURL(id), qrcode.Medium, 512)
+	png, err := qrPNG(s.joinURL(id))
 	if err != nil {
 		slog.Error("falha ao gerar QR Code", "err", err)
 		http.Error(w, "erro ao gerar QR Code", http.StatusInternalServerError)
@@ -57,6 +58,16 @@ func (s *server) qrCode(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "image/png")
 	_, _ = w.Write(png)
+}
+
+// qrPNG gera o QR Code na cor da marca (navy sobre branco).
+func qrPNG(url string) ([]byte, error) {
+	q, err := qrcode.New(url, qrcode.Medium)
+	if err != nil {
+		return nil, err
+	}
+	q.ForegroundColor = color.RGBA{R: 0x16, G: 0x30, B: 0x5F, A: 0xFF}
+	return q.PNG(512)
 }
 
 // ranking devolve os melhores tempos de todas as rodadas já jogadas.

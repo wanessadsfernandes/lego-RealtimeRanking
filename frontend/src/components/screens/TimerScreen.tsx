@@ -7,12 +7,18 @@ export function TimerScreen({ elapsedMs, onFinish }: Props) {
   const countingDown = elapsedMs < 0;
 
   return (
-    <div className="screen screen-navy">
-      <Timer className="screen-icon" size={32} color="var(--yellow)" strokeWidth={2.2} />
-      <p>{countingDown ? "Prepare-se!" : "Complete o desafio o mais rápido possível!"}</p>
+    <div className="card card-navy">
+      <span className="card-icon">
+        <Timer size={32} color="var(--yellow)" strokeWidth={2.4} aria-hidden="true" />
+      </span>
+      {countingDown ? (
+        <p className="prepare">Prepare-se!</p>
+      ) : (
+        <p className="lead">Complete o desafio o mais rápido possível!</p>
+      )}
       <RoundClock elapsedMs={elapsedMs} />
-      <button onClick={onFinish} disabled={countingDown}>
-        FINALIZAR ✔
+      <button className="btn btn-yellow btn-block" onClick={onFinish} disabled={countingDown}>
+        Finalizar
       </button>
     </div>
   );

@@ -1,5 +1,5 @@
-// Servidor do Desafio LEGO: cria sessões, sincroniza o cronômetro dos
-// jogadores via WebSocket e guarda os tempos no PostgreSQL.
+// Servidor do Ranking em tempo real: cria sessões, sincroniza o cronômetro
+// dos jogadores via WebSocket e guarda os tempos no PostgreSQL.
 package main
 
 import (

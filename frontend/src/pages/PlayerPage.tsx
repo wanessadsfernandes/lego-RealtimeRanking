@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useElapsed } from "../hooks/useElapsed";
 import { useGameSocket } from "../hooks/useGameSocket";
+import { Page } from "../components/Page";
 import { MessageScreen } from "../components/screens/MessageScreen";
 import { RankingScreen } from "../components/screens/RankingScreen";
 import { ScanScreen } from "../components/screens/ScanScreen";
@@ -12,8 +13,19 @@ import { WaitingScreen } from "../components/screens/WaitingScreen";
 /** Tela do jogador, aberta pelo QR Code. */
 export function PlayerPage() {
   const { sessionId } = useParams<{ sessionId: string }>();
-  const { connected, phase, playerId, totalCount, finishedCount, startsAt, ranking, error, send } =
-    useGameSocket(sessionId);
+  const {
+    connected,
+    phase,
+    playerId,
+    players,
+    totalCount,
+    finishedCount,
+    myElapsedMs,
+    startsAt,
+    ranking,
+    error,
+    send,
+  } = useGameSocket(sessionId);
   const [finished, setFinished] = useState(false);
   const elapsedMs = useElapsed(startsAt, phase === "playing" && !finished);
 
@@ -32,10 +44,14 @@ export function PlayerPage() {
         <MessageScreen title="A rodada já começou" message="Aguarde a próxima rodada para participar." />
       );
     }
-    if (phase === "lobby") return <WaitingScreen totalCount={totalCount} />;
-    if (finished) return <WaitingResultsScreen finishedCount={finishedCount} totalCount={totalCount} />;
+    if (phase === "lobby") return <WaitingScreen players={players} playerId={playerId} />;
+    if (finished) {
+      return (
+        <WaitingResultsScreen myElapsedMs={myElapsedMs} finishedCount={finishedCount} totalCount={totalCount} />
+      );
+    }
     return <TimerScreen elapsedMs={elapsedMs} onFinish={finish} />;
   }
 
-  return <div className="app">{renderScreen()}</div>;
+  return <Page>{renderScreen()}</Page>;
 }
