@@ -182,22 +182,34 @@
   margin-bottom:24px;
 }
 
+/* A lista ocupa o espaço livre do painel e rola se não couber */
+.room-list{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  margin-bottom:24px;
+  scroll-behavior:smooth;
+}
 .room-panel .chips{
-  flex:1;
   justify-content:flex-start;
   align-content:flex-start;
   gap:10px;
-  margin-bottom:24px;
 }
 .room-panel .chip{ padding:6px 14px 6px 6px; font-size:16px; }
 .room-panel .avatar{ width:30px; height:30px; font-size:15px; }
 
 .room-panel .btn{ padding:20px; font-size:22px; border-radius:18px; }
 
+/* Lado a lado: o painel da sala não cresce além da altura do QR Code */
+@media (min-width:1181px){
+  .room-panel{ contain:size; }
+}
+
 /* Empilhados: os dois painéis com a mesma largura */
 @media (max-width:1180px){
   .qr-panel, .room-panel{ flex:1 1 100%; max-width:620px; }
   .room-panel{ min-height:0; }
+  .room-list{ max-height:50vh; }
 }
 
 /* ---------- 3. Rodada em andamento ---------- */
@@ -261,19 +273,23 @@
   color:var(--navy);
 }
 
+/* Flex centralizado: 1, 2 ou 3 no pódio e qualquer quantidade na lista ficam no meio */
 .top3,
 .others{
   list-style:none;
   width:100%;
   margin:0;
   padding:0;
-  display:grid;
-  grid-template-columns:repeat(3, minmax(0, 1fr));
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
 }
 
-.top3{ gap:24px; margin-bottom:24px; }
+.top3{ gap:24px; margin-bottom:24px; align-items:flex-end; }
 
 .top-card{
+  flex:0 1 320px;
+  min-width:0;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -320,8 +336,18 @@
   color:var(--navy-2);
 }
 
-.others{ gap:10px 24px; margin-bottom:32px; }
+/* Pódio clássico: 2º à esquerda, 1º no meio */
+.top-card.pos-2{ order:-1; }
+
+/* O 1º lugar fica um pouco maior */
+.top-card.pos-1{ padding:32px 24px; }
+.top-card.pos-1 .top-pos{ width:64px; height:64px; font-size:32px; }
+.top-card.pos-1 .top-name{ font-size:36px; }
+
+.others{ gap:10px 16px; margin-bottom:32px; }
 .others li{
+  flex:0 1 255px;
+  min-width:0;
   display:flex;
   align-items:center;
   gap:14px;
@@ -336,5 +362,31 @@
 .results .btn{ padding:18px 36px; font-size:20px; border-radius:18px; }
 
 @media (max-width:860px){
-  .top3, .others{ grid-template-columns:1fr; }
+  .top3{ flex-direction:column; align-items:stretch; }
+  .top-card{ flex-basis:auto; }
+  .top-card.pos-2{ order:0; }
+  .others li{ flex:1 1 100%; }
+}
+
+/* Muitos jogadores: as listas encolhem para caber no telão sem rolar */
+.results.crowded .top3{ margin-bottom:16px; }
+.results.crowded .top-card{ padding:16px; }
+@media (min-width:861px){ .results.crowded .top-card{ flex-basis:280px; } }
+.results.crowded .top-name{ font-size:24px; }
+.results.crowded .top-time{ font-size:20px; }
+.results.crowded .top-card.pos-1 .top-name{ font-size:28px; }
+.results.crowded .others{ gap:6px 10px; }
+.results.crowded .others li{ padding:6px 12px; gap:10px; border-radius:12px; }
+@media (min-width:861px){ .results.crowded .others li{ flex-basis:200px; } }
+.results.crowded .others .rank-pos{ width:26px; height:26px; font-size:13px; }
+.results.crowded .others .rank-name{ font-size:15px; }
+.results.crowded .others .rank-time{ font-size:14px; }
+
+.room-panel.crowded .chips{ gap:6px; }
+.room-panel.crowded .chip{ padding:3px 10px 3px 3px; font-size:14px; }
+.room-panel.crowded .avatar{ width:22px; height:22px; font-size:12px; }
+
+@media (prefers-reduced-motion: reduce){
+  .room-list{ scroll-behavior:auto; }
+  .intro-timer{ display:none; } /* sem animação a barra ficaria parada e vazia */
 }

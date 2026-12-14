@@ -2,6 +2,9 @@ import { Trophy } from "lucide-react";
 import { formatClock } from "../../format";
 import type { RankingEntry } from "../../types";
 
+/** A partir daqui a lista fica compacta para caber no telão. */
+const CROWDED = 15;
+
 type Props = { ranking: RankingEntry[]; onNewRound: () => void };
 
 /** Pódio com os três primeiros e a lista do restante. */
@@ -10,7 +13,7 @@ export function ResultsPanel({ ranking, onNewRound }: Props) {
   const others = ranking.slice(3);
 
   return (
-    <div className="results">
+    <div className={ranking.length > CROWDED ? "results crowded" : "results"}>
       <div className="results-heading">
         <Trophy size={48} color="var(--yellow-2)" strokeWidth={2.2} aria-hidden="true" />
         <h1 className="results-title">Ranking da rodada</h1>
